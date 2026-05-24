@@ -1,0 +1,92 @@
+:host {
+  display: inline-block;
+  animation: tile-in 360ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--reveal-delay, 0ms) both;
+}
+
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}
+
+.tile {
+  position: relative;
+  width: 72px;
+  height: 96px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #fdf8ec 0%, #f3e8c8 100%);
+  box-shadow:
+    inset 0 -3px 0 rgba(120, 90, 30, 0.18),
+    0 4px 10px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(120, 90, 30, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 6px;
+  user-select: none;
+  color: #2a2a2a;
+  transition: transform 160ms ease;
+}
+
+.tile.small {
+  width: 44px;
+  height: 60px;
+  border-radius: 6px;
+  padding: 4px 0 3px;
+}
+
+.tile:not(.small):hover {
+  transform: translateY(-2px);
+}
+
+.glyph {
+  font-size: 44px;
+  line-height: 1;
+  font-family: 'Segoe UI Symbol', 'Apple Color Emoji', 'Noto Sans Symbols2', system-ui, sans-serif;
+}
+
+.small .glyph {
+  font-size: 26px;
+}
+
+.value {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #6a3d00;
+}
+
+.small .value {
+  font-size: 12px;
+}
+
+.tile.dynamic {
+  background: linear-gradient(180deg, #fff5d8 0%, #f0d690 100%);
+  border-color: rgba(160, 110, 20, 0.5);
+}
+
+.dyn-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 10px;
+  color: #b87b00;
+}
+
+.small .dyn-badge {
+  top: 2px;
+  right: 3px;
+  font-size: 8px;
+}

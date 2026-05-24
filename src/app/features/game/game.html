@@ -1,0 +1,144 @@
+<section class="game">
+  <header class="topbar">
+    <button type="button" class="exit" (click)="exit()" aria-label="Exit game">← Exit</button>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Score</span>
+        <span class="stat-value">{{ engine.score() }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Draw</span>
+        <span class="stat-value">{{ engine.drawPileCount() }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Discard</span>
+        <span class="stat-value">{{ engine.discardPileCount() }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Reshuffles</span>
+        <span class="stat-value">{{ engine.depletionCount() }} / {{ config.maxDepletions }}</span>
+      </div>
+    </div>
+  </header>
+
+  <section
+    class="current"
+    [class.flash-win]="flash() === 'win'"
+    [class.flash-loss]="flash() === 'loss'"
+    aria-labelledby="current-title"
+  >
+    <h2 id="current-title" class="section-title">Current Hand</h2>
+    <div class="hand">
+      @for (t of engine.currentHand(); track t; let i = $index) {
+        <app-tile
+          [tile]="t"
+          [value]="tileValue(t)"
+          [style.--reveal-delay.ms]="i * 80"
+        />
+      }
+    </div>
+    <div class="total-row">
+      <span class="total-label">Total</span>
+      <span class="total-value">{{ engine.currentHandTotal() }}</span>
+      @if (engine.currentEntry()?.bet === 'higher') {
+        <span class="bet-marker" [class.win]="engine.currentEntry()?.outcome === 'win'">
+          {{ engine.currentEntry()?.outcome === 'win' ? '↑ HIGHER ✓' : '↑ HIGHER ✗' }}
+        </span>
+      } @else if (engine.currentEntry()?.bet === 'lower') {
+        <span class="bet-marker" [class.win]="engine.currentEntry()?.outcome === 'win'">
+          {{ engine.currentEntry()?.outcome === 'win' ? '↓ LOWER ✓' : '↓ LOWER ✗' }}
+        </span>
+      } @else {
+        <span class="bet-marker baseline">FIRST REVEAL</span>
+      }
+    </div>
+
+    <div class="bet-buttons">
+      <button
+        type="button"
+        class="bet bet-higher"
+        (click)="betHigher()"
+        [disabled]="engine.isGameOver()"
+      >
+        Bet Higher
+      </button>
+      <button
+        type="button"
+        class="bet bet-lower"
+        (click)="betLower()"
+        [disabled]="engine.isGameOver()"
+      >
+        Bet Lower
+      </button>
+    </div>
+  </section>
+
+  <section class="history" aria-labelledby="history-title">
+    <h2 id="history-title" class="section-title">History</h2>
+    @if (historyReversed().length === 0) {
+      <p class="history-empty">No prior hands yet.</p>
+    } @else {
+      <ol class="history-list">
+        @for (entry of historyReversed(); track entry) {
+          <li
+            class="history-row"
+            [class.win]="entry.outcome === 'win'"
+            [class.loss]="entry.outcome === 'loss'"
+          >
+            <div class="mini-hand">
+              @for (t of entry.hand; track $index) {
+                <app-tile [tile]="t" [value]="null" size="small" />
+              }
+            </div>
+            <div class="entry-meta">
+              <span class="entry-total">{{ entry.total }}</span>
+              @switch (entry.outcome) {
+                @case ('win') { <span class="entry-tag win">WIN</span> }
+                @case ('loss') { <span class="entry-tag loss">LOSS</span> }
+                @case ('baseline') { <span class="entry-tag baseline">BASELINE</span> }
+              }
+              @if (entry.bet) {
+                <span class="entry-bet">{{ entry.bet === 'higher' ? '↑ Higher' : '↓ Lower' }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+
+  @if (engine.isGameOver()) {
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="go-title">
+      <div class="modal">
+        <h2 id="go-title">Game Over</h2>
+        <p class="go-reason">{{ gameOverMessage() }}</p>
+        <div class="final-score">
+          <span class="fs-label">Final Score</span>
+          <span class="fs-value">{{ engine.score() }}</span>
+        </div>
+        @if (!saved()) {
+          <label class="name-label">
+            Save to leaderboard
+            <input
+              type="text"
+              [value]="playerName()"
+              (input)="onNameInput($event)"
+              placeholder="Your name"
+              maxlength="20"
+              aria-label="Player name"
+            />
+          </label>
+          <div class="modal-buttons">
+            <button type="button" class="modal-btn primary" (click)="saveScore()">Save Score</button>
+            <button type="button" class="modal-btn" (click)="returnHome()">Skip</button>
+          </div>
+        } @else {
+          <p class="saved-msg">Saved to leaderboard.</p>
+          <div class="modal-buttons">
+            <button type="button" class="modal-btn primary" (click)="returnHome()">Return Home</button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

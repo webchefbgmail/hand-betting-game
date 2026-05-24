@@ -1,0 +1,15 @@
+<div
+  class="tile"
+  [class.small]="size() === 'small'"
+  [class.dynamic]="isDynamic()"
+  [attr.aria-label]="label() + (value() !== null ? ', value ' + value() : '')"
+  [attr.title]="label()"
+>
+  <span class="glyph" aria-hidden="true">{{ glyph() }}</span>
+  @if (displayValue() !== null) {
+    <span class="value">{{ displayValue() }}</span>
+    @if (isDynamic()) {
+      <span class="dyn-badge" aria-hidden="true">★</span>
+    }
+  }
+</div>
